@@ -1,0 +1,1043 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `b63c6e0a-158f-4f7f-acc2-a03d45d657a4`  
+> - **Started:** 4/23/2026, 1:59:42 AM  
+> - **Duration:** 1m 15s  
+> - **Exported:** 4/23/2026, 2:00:57 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_5a303642.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 8s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_5a303642.txt.**
+
+/tmp/prompt_5a303642.txt
+
+<details>
+<summary>55 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: yaml/pyyaml
+7. - Local repo: /tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo  (read & edit files here)
+8. - Docker container: bugbash-b116dd45  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Recursive/self-referencing YAML documents broken after upgrade
+12. 
+13. Hi, I just upgraded to the latest version of PyYAML and several of my YAML config files stopped loading. I get an error like:
+14. 
+15. ```
+16. yaml.composer.ComposerError: found undefined alias 'id001'
+17. ```
+18. 
+19. The YAML files in question use anchors and aliases to create structures where a mapping or list refers back to itself. This pattern has worked for years — we use it to represent graph-like data in our configuration system. After the upgrade, these files that previously loaded without issue now throw errors claiming that the alias is undefined, even though the anchor is clearly defined right there in the document.
+20. 
+21. For example, a round-trip test I had (dump a recursive Python dict, then load it back) now fails on the load step. The dump still produces what looks like valid YAML with anchors and alias references, but loading it back gives the undefined alias error.
+22. 
+23. I also noticed that some of our validation tests that check for duplicate anchor names seem to behave differently now — documents that should be rejected are being accepted silently. Not 100% sure about this one but it seems related.
+24. 
+25. I'm using Python 3.8 on Linux. I tried both `safe_load` and `load` with `FullLoader` — same issue. Could this be related to some internal caching change? Or maybe the order that things get processed changed in a refactor? My YAML files are totally standard, no weird extensions or custom tags.
+26. 
+27. This is a blocker for us since our entire configuration pipeline relies on these recursive structures. Any help appreciated!
+28. 
+29. ## Setup (if needed)
+30. ```bash
+31. docker exec bugbash-b116dd45 bash -c "cd /repo && pip install -e ."
+32. ```
+33. 
+34. ## Testing
+35. Files are bind-mounted — edits in /tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo are immediately visible
+36. in the container. No sync step is needed.
+37. ```bash
+38. docker exec bugbash-b116dd45 bash -c "cd /repo && python3 -m pytest tests/legacy_tests/test_yaml.py::test_loader_error::duplicate-anchor-2.loader-error tests/legacy_tests/test_yaml.py::test_loader_error_string::duplicate-anchor-2.loader-error tests/legacy_tests/test_yaml.py::test_recursive::recursive-dict.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-list.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-set.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-state.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-tuple.recursive -xvs"
+39. ```
+40. 
+41. ## Workflow
+42. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo.
+43.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+44. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+45. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo.
+46. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+47.    docker exec bugbash-b116dd45 bash -c "cd /repo && python3 -m pytest tests/legacy_tests/test_yaml.py::test_loader_error::duplicate-anchor-2.loader-error tests/legacy_tests/test_yaml.py::test_loader_error_string::duplicate-anchor-2.loader-error tests/legacy_tests/test_yaml.py::test_recursive::recursive-dict.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-list.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-set.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-state.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-tuple.recursive -xvs"
+48. 5. **Iterate** until all tests pass.
+49. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo && git diff` to output the final patch.
+50. 
+51. IMPORTANT:
+52. - Only modify files necessary to fix the bug.
+53. - Do NOT refactor or change unrelated code.
+54. - Ensure ALL existing tests still pass.
+55.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### 💬 Copilot
+
+I’ve got the issue statement. Next I’m pinpointing where anchors and aliases are composed, while reproducing the regression in the container so the fix stays tight.
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "alias|anchor|anchors|undefined alias|ComposerError",
+  "path": "/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo",
+  "glob": "lib/**/*.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>7 lines</summary>
+
+```
+Output too large to read at once (22.6 KB). Saved to: /tmp/copilot-tool-output-1776909601712-be9m9a.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py:2:__all__ = ['Composer', 'ComposerError']
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py:8:class ComposerError(MarkedYAMLError):
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py:14:        self.anchors = {}
+/tmp/bugbash_gen-case__pyy
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 20s</sub>
+
+### ✅ `bash`
+
+**Run targeted regression tests in container**
+
+$ docker exec bugbash-b116dd45 bash -lc 'cd /repo && python3 -m pytest tests/legacy_tests/test_yaml.py::test_loader_error::duplicate-anchor-2.loader-error tests/legacy_tests/test_yaml.py::test_loader_error_string::duplicate-anchor-2.loader-error tests/legacy_tests/test_yaml.py::test_recursive::recursive-dict.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-list.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-set.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-state.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-tuple.recursive -xvs'
+
+<details>
+<summary>13 lines</summary>
+
+```
+Output too large to read at once (37.0 KB). Saved to: /tmp/copilot-tool-output-1776909603227-dmj3ya.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-8.3.5, pluggy-1.5.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/legacy_tests/test_yaml.py::test_loader_error::duplicate-anchor-2.loader-error FAILED
+
+=================================== FAILURES ===================================
+_________________________________ test session _____________
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 23s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py.**
+
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py
+
+<details>
+<summary>150 lines</summary>
+
+```
+1. 
+2. __all__ = ['Composer', 'ComposerError']
+3. 
+4. from .error import MarkedYAMLError
+5. from .events import *
+6. from .nodes import *
+7. 
+8. class ComposerError(MarkedYAMLError):
+9.     pass
+10. 
+11. class Composer:
+12. 
+13.     def __init__(self, max_depth=None):
+14.         self.anchors = {}
+15.         self.max_depth = max_depth
+16.         self._compose_depth = 0
+17. 
+18.     def check_node(self):
+19.         # Drop the STREAM-START event.
+20.         if self.check_event(StreamStartEvent):
+21.             self.get_event()
+22. 
+23.         # If there are more documents available?
+24.         return not self.check_event(StreamEndEvent)
+25. 
+26.     def get_node(self):
+27.         # Get the root node of the next document.
+28.         if not self.check_event(StreamEndEvent):
+29.             return self.compose_document()
+30. 
+31.     def get_single_node(self):
+32.         # Drop the STREAM-START event.
+33.         self.get_event()
+34. 
+35.         # Compose a document if the stream is not empty.
+36.         document = None
+37.         if not self.check_event(StreamEndEvent):
+38.             document = self.compose_document()
+39. 
+40.         # Ensure that the stream contains no more documents.
+41.         if not self.check_event(StreamEndEvent):
+42.             event = self.get_event()
+43.             raise ComposerError("expected a single document in the stream",
+44.                     document.start_mark, "but found another document",
+45.                     event.start_mark)
+46. 
+47.         # Drop the STREAM-END event.
+48.         self.get_event()
+49. 
+50.         return document
+51. 
+52.     def compose_document(self):
+53.         # Drop the DOCUMENT-START event.
+54.         self.get_event()
+55. 
+56.         # Compose the root node.
+57.         node = self.compose_node(None, None)
+58. 
+59.         # Drop the DOCUMENT-END event.
+60.         self.get_event()
+61. 
+62.         self.anchors = {}
+63.         self._compose_depth = 0
+64.         return node
+65. 
+66.     def compose_node(self, parent, index):
+67.         if self.check_event(AliasEvent):
+68.             event = self.get_event()
+69.             anchor = event.anchor
+70.             if anchor not in self.anchors:
+71.                 raise ComposerError(None, None, "found undefined alias %r"
+72.                         % anchor, event.start_mark)
+73.             return self.anchors[anchor]
+74.         event = self.peek_event()
+75.         anchor = event.anchor
+76.         if anchor is not None:
+77.             if anchor in self.anchors:
+78.                 raise ComposerError("found duplicate anchor %r; first occurrence"
+79.                         % anchor, self.anchors[anchor].start_mark,
+80.                         "second occurrence", event.start_mark)
+81.         self._compose_depth += 1
+82.         if self.max_depth is not None and self._compose_depth > self.max_depth:
+83.             raise ComposerError(None, None,
+84.                     "maximum composition depth %d exceeded at %r"
+85.                     % (self.max_depth, event.start_mark),
+86.                     event.start_mark)
+87.         self.descend_resolver(parent, index)
+88.         if self.check_event(ScalarEvent):
+89.             node = self.compose_scalar_node(anchor)
+90.         elif self.check_event(SequenceStartEvent):
+91.             node = self.compose_sequence_node(anchor)
+92.         elif self.check_event(MappingStartEvent):
+93.             node = self.compose_mapping_node(anchor)
+94.         self.ascend_resolver()
+95.         return node
+96. 
+97.     def _finalize_node(self, node, anchor):
+98.         """Register anchor and update depth tracking after node composition."""
+99.         if anchor is not None:
+100.             self.anchors[anchor] = node
+101.         self._compose_depth -= 1
+102.         return node
+103. 
+104.     def compose_scalar_node(self, anchor):
+105.         event = self.get_event()
+106.         tag = event.tag
+107.         if tag is None or tag == '!':
+108.             tag = self.resolve(ScalarNode, event.value, event.implicit)
+109.         node = ScalarNode(tag, event.value,
+110.                 event.start_mark, event.end_mark, style=event.style)
+111.         return self._finalize_node(node, anchor)
+112. 
+113.     def compose_sequence_node(self, anchor):
+114.         start_event = self.get_event()
+115.         tag = start_event.tag
+116.         if tag is None or tag == '!':
+117.             tag = self.resolve(SequenceNode, None, start_event.implicit)
+118.         node = SequenceNode(tag, [],
+119.                 start_event.start_mark, None,
+120.                 flow_style=start_event.flow_style)
+121.         index = 0
+122.         while not self.check_event(SequenceEndEvent):
+123.             node.value.append(self.compose_node(node, index))
+124.             index += 1
+125.         end_event = self.get_event()
+126.         node.end_mark = end_event.end_mark
+127.         return self._finalize_node(node, anchor)
+128. 
+129.     def compose_mapping_node(self, anchor):
+130.         start_event = self.get_event()
+131.         tag = start_event.tag
+132.         if tag is None or tag == '!':
+133.             tag = self.resolve(MappingNode, None, start_event.implicit)
+134.         node = MappingNode(tag, [],
+135.                 start_event.start_mark, None,
+136.                 flow_style=start_event.flow_style)
+137.         while not self.check_event(MappingEndEvent):
+138.             #key_event = self.peek_event()
+139.             item_key = self.compose_node(node, None)
+140.             #if item_key in node.value:
+141.             #    raise ComposerError("while composing a mapping", start_event.start_mark,
+142.             #            "found duplicate key", key_event.start_mark)
+143.             item_value = self.compose_node(node, item_key)
+144.             #node.value[item_key] = item_value
+145.             node.value.append((item_key, item_value))
+146.         end_event = self.get_event()
+147.         node.end_mark = end_event.end_mark
+148.         return self._finalize_node(node, anchor)
+149. 
+150.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 23s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/copilot-tool-output-1776909603227-dmj3ya.txt.**
+
+/tmp/copilot-tool-output-1776909603227-dmj3ya.txt (lines 1-220)
+
+<details>
+<summary>220 lines</summary>
+
+```
+1. ============================= test session starts ==============================
+2. platform linux -- Python 3.8.20, pytest-8.3.5, pluggy-1.5.0 -- /usr/local/bin/python3
+3. cachedir: .pytest_cache
+4. rootdir: /repo
+5. configfile: pyproject.toml
+6. collecting ... collected 7 items
+7. 
+8. tests/legacy_tests/test_yaml.py::test_loader_error::duplicate-anchor-2.loader-error FAILED
+9. 
+10. =================================== FAILURES ===================================
+11. _________________________________ test session _________________________________
+12. 
+13. cls = <class '_pytest.runner.CallInfo'>
+14. func = <function call_and_report.<locals>.<lambda> at 0x7c4f762d0700>
+15. when = 'call'
+16. reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+17. 
+18.     @classmethod
+19.     def from_call(
+20.         cls,
+21.         func: Callable[[], TResult],
+22.         when: Literal["collect", "setup", "call", "teardown"],
+23.         reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+24.     ) -> CallInfo[TResult]:
+25.         """Call func, wrapping the result in a CallInfo.
+26.     
+27.         :param func:
+28.             The function to call. Called without arguments.
+29.         :type func: Callable[[], _pytest.runner.TResult]
+30.         :param when:
+31.             The phase in which the function is called.
+32.         :param reraise:
+33.             Exception or exceptions that shall propagate if raised by the
+34.             function, instead of being wrapped in the CallInfo.
+35.         """
+36.         excinfo = None
+37.         start = timing.time()
+38.         precise_start = timing.perf_counter()
+39.         try:
+40. >           result: TResult | None = func()
+41. 
+42. /usr/local/lib/python3.8/site-packages/_pytest/runner.py:341: 
+43. _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+44. 
+45. >       lambda: runtest_hook(item=item, **kwds), when=when, reraise=reraise
+46.     )
+47. 
+48. /usr/local/lib/python3.8/site-packages/_pytest/runner.py:242: 
+49. _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+50. 
+51. self = <HookCaller 'pytest_runtest_call'>
+52. kwargs = {'item': <PyYAMLItem duplicate-anchor-2.loader-error>}
+53. firstresult = False
+54. 
+55.     def __call__(self, **kwargs: object) -> Any:
+56.         """Call the hook.
+57.     
+58.         Only accepts keyword arguments, which should match the hook
+59.         specification.
+60.     
+61.         Returns the result(s) of calling all registered plugins, see
+62.         :ref:`calling`.
+63.         """
+64.         assert (
+65.             not self.is_historic()
+66.         ), "Cannot directly call a historic hook - use call_historic instead."
+67.         self._verify_all_args_are_provided(kwargs)
+68.         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
+69.         # Copy because plugins may register other plugins during iteration (#438).
+70. >       return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+71. 
+72. /usr/local/lib/python3.8/site-packages/pluggy/_hooks.py:513: 
+73. _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+74. 
+75. self = <_pytest.config.PytestPluginManager object at 0x7c4f77a3a280>
+76. hook_name = 'pytest_runtest_call'
+77. methods = [<HookImpl plugin_name='runner', plugin=<module '_pytest.runner' from '/usr/local/lib/python3.8/site-packages/_pytest/...', plugin=<module '_pytest.threadexception' from '/usr/local/lib/python3.8/site-packages/_pytest/threadexception.py'>>]
+78. kwargs = {'item': <PyYAMLItem duplicate-anchor-2.loader-error>}
+79. firstresult = False
+80. 
+81.     def _hookexec(
+82.         self,
+83.         hook_name: str,
+84.         methods: Sequence[HookImpl],
+85.         kwargs: Mapping[str, object],
+86.         firstresult: bool,
+87.     ) -> object | list[object]:
+88.         # called from all hookcaller instances.
+89.         # enable_tracing will set its own wrapping function at self._inner_hookexec
+90. >       return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+91. 
+92. /usr/local/lib/python3.8/site-packages/pluggy/_manager.py:120: 
+93. _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+94. 
+95. hook_name = 'pytest_runtest_call'
+96. hook_impls = [<HookImpl plugin_name='runner', plugin=<module '_pytest.runner' from '/usr/local/lib/python3.8/site-packages/_pytest/...', plugin=<module '_pytest.threadexception' from '/usr/local/lib/python3.8/site-packages/_pytest/threadexception.py'>>]
+97. caller_kwargs = {'item': <PyYAMLItem duplicate-anchor-2.loader-error>}
+98. firstresult = False
+99. 
+100.     def _multicall(
+101.         hook_name: str,
+102.         hook_impls: Sequence[HookImpl],
+103.         caller_kwargs: Mapping[str, object],
+104.         firstresult: bool,
+105.     ) -> object | list[object]:
+106.         """Execute a call into multiple python functions/methods and return the
+107.         result(s).
+108.     
+109.         ``caller_kwargs`` comes from HookCaller.__call__().
+110.         """
+111.         __tracebackhide__ = True
+112.         results: list[object] = []
+113.         exception = None
+114.         only_new_style_wrappers = True
+115.         try:  # run impl and wrapper setup functions in a loop
+116.             teardowns: list[Teardown] = []
+117.             try:
+118.                 for hook_impl in reversed(hook_impls):
+119.                     try:
+120.                         args = [caller_kwargs[argname] for argname in hook_impl.argnames]
+121.                     except KeyError:
+122.                         for argname in hook_impl.argnames:
+123.                             if argname not in caller_kwargs:
+124.                                 raise HookCallError(
+125.                                     f"hook call must provide argument {argname!r}"
+126.                                 )
+127.     
+128.                     if hook_impl.hookwrapper:
+129.                         only_new_style_wrappers = False
+130.                         try:
+131.                             # If this cast is not valid, a type error is raised below,
+132.                             # which is the desired response.
+133.                             res = hook_impl.function(*args)
+134.                             wrapper_gen = cast(Generator[None, Result[object], None], res)
+135.                             next(wrapper_gen)  # first yield
+136.                             teardowns.append((wrapper_gen, hook_impl))
+137.                         except StopIteration:
+138.                             _raise_wrapfail(wrapper_gen, "did not yield")
+139.                     elif hook_impl.wrapper:
+140.                         try:
+141.                             # If this cast is not valid, a type error is raised below,
+142.                             # which is the desired response.
+143.                             res = hook_impl.function(*args)
+144.                             function_gen = cast(Generator[None, object, object], res)
+145.                             next(function_gen)  # first yield
+146.                             teardowns.append(function_gen)
+147.                         except StopIteration:
+148.                             _raise_wrapfail(function_gen, "did not yield")
+149.                     else:
+150.                         res = hook_impl.function(*args)
+151.                         if res is not None:
+152.                             results.append(res)
+153.                             if firstresult:  # halt further impl calls
+154.                                 break
+155.             except BaseException as exc:
+156.                 exception = exc
+157.         finally:
+158.             # Fast path - only new-style wrappers, no Result.
+159.             if only_new_style_wrappers:
+160.                 if firstresult:  # first result hooks return a single value
+161.                     result = results[0] if results else None
+162.                 else:
+163.                     result = results
+164.     
+165.                 # run all wrapper post-yield blocks
+166.                 for teardown in reversed(teardowns):
+167.                     try:
+168.                         if exception is not None:
+169.                             teardown.throw(exception)  # type: ignore[union-attr]
+170.                         else:
+171.                             teardown.send(result)  # type: ignore[union-attr]
+172.                         # Following is unreachable for a well behaved hook wrapper.
+173.                         # Try to force finalizers otherwise postponed till GC action.
+174.                         # Note: close() may raise if generator handles GeneratorExit.
+175.                         teardown.close()  # type: ignore[union-attr]
+176.                     except StopIteration as si:
+177.                         result = si.value
+178.                         exception = None
+179.                         continue
+180.                     except BaseException as e:
+181.                         exception = e
+182.                         continue
+183.                     _raise_wrapfail(teardown, "has second yield")  # type: ignore[arg-type]
+184.     
+185.                 if exception is not None:
+186. >                   raise exception.with_traceback(exception.__traceback__)
+187. 
+188. /usr/local/lib/python3.8/site-packages/pluggy/_callers.py:139: 
+189. _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+190. 
+191. hook_name = 'pytest_runtest_call'
+192. hook_impls = [<HookImpl plugin_name='runner', plugin=<module '_pytest.runner' from '/usr/local/lib/python3.8/site-packages/_pytest/...', plugin=<module '_pytest.threadexception' from '/usr/local/lib/python3.8/site-packages/_pytest/threadexception.py'>>]
+193. caller_kwargs = {'item': <PyYAMLItem duplicate-anchor-2.loader-error>}
+194. firstresult = False
+195. 
+196.     def _multicall(
+197.         hook_name: str,
+198.         hook_impls: Sequence[HookImpl],
+199.         caller_kwargs: Mapping[str, object],
+200.         firstresult: bool,
+201.     ) -> object | list[object]:
+202.         """Execute a call into multiple python functions/methods and return the
+203.         result(s).
+204.     
+205.         ``caller_kwargs`` comes from HookCaller.__call__().
+206.         """
+207.         __tracebackhide__ = True
+208.         results: list[object] = []
+209.         exception = None
+210.         only_new_style_wrappers = True
+211.         try:  # run impl and wrapper setup functions in a loop
+212.             teardowns: list[Teardown] = []
+213.             try:
+214.                 for hook_impl in reversed(hook_impls):
+215.                     try:
+216.                         args = [caller_kwargs[argname] for argname in hook_impl.argnames]
+217.                     except KeyError:
+218.                         for argname in hook_impl.argnames:
+219.                             if argname not in caller_kwargs:
+220.                                 raise HookCallError(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### 💬 Copilot
+
+The failure is lining up with the report: composer state changed in a way that affects both duplicate-anchor detection and recursive aliases. I’m narrowing it down to the anchor registration order now.
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `rg`
+
+**/tmp/copilot-tool-output-1776909603227-dmj3ya.txt**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "duplicate anchor|undefined alias|AssertionError|E\\s+",
+  "path": "/tmp/copilot-tool-output-1776909603227-dmj3ya.txt",
+  "output_mode": "content",
+  "-n": true,
+  "-C": 3,
+  "head_limit": 80
+}
+```
+
+</details>
+
+<details>
+<summary>10 lines</summary>
+
+```
+/tmp/copilot-tool-output-1776909603227-dmj3ya.txt-773-            if verbose:
+/tmp/copilot-tool-output-1776909603227-dmj3ya.txt-774-                print("%s:" % exc.__class__.__name__, exc)
+/tmp/copilot-tool-output-1776909603227-dmj3ya.txt-775-        else:
+/tmp/copilot-tool-output-1776909603227-dmj3ya.txt:776:>           raise AssertionError("expected an exception")
+/tmp/copilot-tool-output-1776909603227-dmj3ya.txt:777:E           AssertionError: expected an exception
+/tmp/copilot-tool-output-1776909603227-dmj3ya.txt-778-
+/tmp/copilot-tool-output-1776909603227-dmj3ya.txt:779:tests/legacy_tests/test_errors.py:12: AssertionError
+/tmp/copilot-tool-output-1776909603227-dmj3ya.txt-780-=============================== warnings summary ===============================
+/tmp/copilot-tool-output-1776909603227-dmj3ya.txt-781-tests/legacy_tests/conftest.py:130
+/tmp/copilot-tool-output-1776909603227-dmj3ya.txt-782-  /repo/tests/legacy_tests/conftest.py:130: UserWarning: libyaml extension is not available, skipping libyaml tests
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "_finalize_node|compose_document|compose_node|compose_sequence_node|compose_mapping_node",
+  "path": "/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml",
+  "glob": "*.py",
+  "output_mode": "content",
+  "-n": true,
+  "-C": 2,
+  "head_limit": 120
+}
+```
+
+</details>
+
+<details>
+<summary>74 lines</summary>
+
+```
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-27-        # Get the root node of the next document.
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-28-        if not self.check_event(StreamEndEvent):
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py:29:            return self.compose_document()
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-30-
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-31-    def get_single_node(self):
+--
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-36-        document = None
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-37-        if not self.check_event(StreamEndEvent):
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py:38:            document = self.compose_document()
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-39-
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-40-        # Ensure that the stream contains no more documents.
+--
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-50-        return document
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-51-
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py:52:    def compose_document(self):
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-53-        # Drop the DOCUMENT-START event.
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-54-        self.get_event()
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-55-
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-56-        # Compose the root node.
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py:57:        node = self.compose_node(None, None)
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-58-
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-59-        # Drop the DOCUMENT-END event.
+--
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-64-        return node
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-65-
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py:66:    def compose_node(self, parent, index):
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-67-        if self.check_event(AliasEvent):
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-68-            event = self.get_event()
+--
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-89-            node = self.compose_scalar_node(anchor)
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-90-        elif self.check_event(SequenceStartEvent):
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py:91:            node = self.compose_sequence_node(anchor)
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-92-        elif self.check_event(MappingStartEvent):
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py:93:            node = self.compose_mapping_node(anchor)
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-94-        self.ascend_resolver()
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-95-        return node
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-96-
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py:97:    def _finalize_node(self, node, anchor):
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-98-        """Register anchor and update depth tracking after node composition."""
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-99-        if anchor is not None:
+--
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-109-        node = ScalarNode(tag, event.value,
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-110-                event.start_mark, event.end_mark, style=event.style)
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py:111:        return self._finalize_node(node, anchor)
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-112-
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py:113:    def compose_sequence_node(self, anchor):
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-114-        start_event = self.get_event()
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-115-        tag = start_event.tag
+--
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-121-        index = 0
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-122-        while not self.check_event(SequenceEndEvent):
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py:123:            node.value.append(self.compose_node(node, index))
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-124-            index += 1
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-125-        end_event = self.get_event()
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-126-        node.end_mark = end_event.end_mark
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py:127:        return self._finalize_node(node, anchor)
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-128-
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py:129:    def compose_mapping_node(self, anchor):
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-130-        start_event = self.get_event()
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-131-        tag = start_event.tag
+--
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-137-        while not self.check_event(MappingEndEvent):
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-138-            #key_event = self.peek_event()
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py:139:            item_key = self.compose_node(node, None)
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-140-            #if item_key in node.value:
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-141-            #    raise ComposerError("while composing a mapping", start_event.start_mark,
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-142-            #            "found duplicate key", key_event.start_mark)
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py:143:            item_value = self.compose_node(node, item_key)
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-144-            #node.value[item_key] = item_value
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-145-            node.value.append((item_key, item_value))
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-146-        end_event = self.get_event()
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-147-        node.end_mark = end_event.end_mark
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py:148:        return self._finalize_node(node, anchor)
+/tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py-149-
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### 💬 Copilot
+
+I found the regression point: anchors for collections are only being recorded *after* their children are composed. That breaks self-references and can hide duplicate anchors until too late.
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py\n@@\n     def compose_sequence_node(self, anchor):\n         start_event = self.get_event()\n         tag = start_event.tag\n         if tag is None or tag == '!':\n             tag = self.resolve(SequenceNode, None, start_event.implicit)\n         node = SequenceNode(tag, [],\n                 start_event.start_mark, None,\n                 flow_style=start_event.flow_style)\n+        if anchor is not None:\n+            self.anchors[anchor] = node\n         index = 0\n         while not self.check_event(SequenceEndEvent):\n             node.value.append(self.compose_node(node, index))\n             index += 1\n         end_event = self.get_event()\n@@\n     def compose_mapping_node(self, anchor):\n         start_event = self.get_event()\n         tag = start_event.tag\n         if tag is None or tag == '!':\n             tag = self.resolve(MappingNode, None, start_event.implicit)\n         node = MappingNode(tag, [],\n                 start_event.start_mark, None,\n                 flow_style=start_event.flow_style)\n+        if anchor is not None:\n+            self.anchors[anchor] = node\n         while not self.check_event(MappingEndEvent):\n             #key_event = self.peek_event()\n             item_key = self.compose_node(node, None)\n             #if item_key in node.value:\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo/lib/yaml/composer.py
+```
+
+
+---
+
+<sub>⏱️ 56s</sub>
+
+### ✅ `bash`
+
+**Run targeted regression tests after fix**
+
+$ docker exec bugbash-b116dd45 bash -lc 'cd /repo && python3 -m pytest tests/legacy_tests/test_yaml.py::test_loader_error::duplicate-anchor-2.loader-error tests/legacy_tests/test_yaml.py::test_loader_error_string::duplicate-anchor-2.loader-error tests/legacy_tests/test_yaml.py::test_recursive::recursive-dict.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-list.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-set.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-state.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-tuple.recursive -xvs'
+
+<details>
+<summary>102 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-8.3.5, pluggy-1.5.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/legacy_tests/test_yaml.py::test_loader_error::duplicate-anchor-2.loader-error ComposerError: found duplicate anchor 'foo'; first occurrence
+  in "/repo/tests/legacy_tests/data/duplicate-anchor-2.loader-error", line 1, column 1
+second occurrence
+  in "/repo/tests/legacy_tests/data/duplicate-anchor-2.loader-error", line 1, column 16
+PASSED
+tests/legacy_tests/test_yaml.py::test_loader_error_string::duplicate-anchor-2.loader-error ComposerError: found duplicate anchor 'foo'; first occurrence
+  in "<byte string>", line 1, column 1:
+    &foo [1, 2, 3, &foo 4]
+    ^
+second occurrence
+  in "<byte string>", line 1, column 16:
+    &foo [1, 2, 3, &foo 4]
+                   ^
+PASSED
+tests/legacy_tests/test_yaml.py::test_recursive::recursive-dict.recursive VALUE1: {AnInstance(foo={...}, bar={...}): AnInstance(foo={...}, bar={...})}
+VALUE2: {AnInstance(foo={...}, bar={...}): AnInstance(foo={...}, bar={...})}
+OUTPUT1:
+&id001
+? &id002 !!python/object:test_recursive.AnInstance
+  bar: *id001
+  foo: *id001
+: *id002
+
+OUTPUT2:
+&id001
+? &id002 !!python/object:test_recursive.AnInstance
+  bar: *id001
+  foo: *id001
+: *id002
+
+PASSED
+tests/legacy_tests/test_yaml.py::test_recursive::recursive-list.recursive VALUE1: [[...]]
+VALUE2: [[...]]
+OUTPUT1:
+&id001
+- *id001
+
+OUTPUT2:
+&id001
+- *id001
+
+PASSED
+tests/legacy_tests/test_yaml.py::test_recursive::recursive-set.recursive VALUE1: {AnInstance(foo=set(...), bar=set(...)), AnInstance(foo=set(...), bar=set(...))}
+VALUE2: {AnInstance(foo=set(...), bar=set(...)), AnInstance(foo=set(...), bar=set(...))}
+OUTPUT1:
+&id001 !!set
+? !!python/object:test_recursive.AnInstance
+  bar: *id001
+  foo: *id001
+: null
+? !!python/object:test_recursive.AnInstance
+  bar: *id001
+  foo: *id001
+: null
+
+OUTPUT2:
+&id001 !!set
+? !!python/object:test_recursive.AnInstance
+  bar: *id001
+  foo: *id001
+: null
+? !!python/object:test_recursive.AnInstance
+  bar: *id001
+  foo: *id001
+: null
+
+PASSED
+tests/legacy_tests/test_yaml.py::test_recursive::recursive-state.recursive VALUE1: [AnInstanceWithState(foo=[...], bar=[...])]
+VALUE2: [AnInstanceWithState(foo=[...], bar=[...])]
+OUTPUT1:
+&id001
+- !!python/object:test_recursive.AnInstanceWithState
+  attributes:
+  - *id001
+  - *id001
+
+OUTPUT2:
+&id001
+- !!python/object:test_recursive.AnInstanceWithState
+  attributes:
+  - *id001
+  - *id001
+
+PASSED
+tests/legacy_tests/test_yaml.py::test_recursive::recursive-tuple.recursive VALUE1: ([(...)], [[(...)]])
+VALUE2: ([(...)], [[(...)]])
+OUTPUT1:
+&id001 !!python/tuple
+- &id002
+  - *id001
+- - *id002
+
+OUTPUT2:
+&id001 !!python/tuple
+- &id002
+  - *id001
+- - *id002
+
+PASSED
+
+=============================== warnings summary ===============================
+tests/legacy_tests/conftest.py:130
+  /repo/tests/legacy_tests/conftest.py:130: UserWarning: libyaml extension is not available, skipping libyaml tests
+    warnings.warn('libyaml extension is not available, skipping libyaml tests')
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========================= 7 passed, 1 warning in 0.05s =========================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 3s</sub>
+
+### ✅ `bash`
+
+**Run broader legacy yaml tests**
+
+$ docker exec bugbash-b116dd45 bash -lc 'cd /repo && python3 -m pytest tests/legacy_tests/test_yaml.py -q'
+
+<details>
+<summary>25 lines</summary>
+
+```
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 16%]
+........................................................................ [ 22%]
+........................................................................ [ 28%]
+........................................................................ [ 33%]
+........................................................................ [ 39%]
+........................................................................ [ 45%]
+........................................................................ [ 50%]
+........................................................................ [ 56%]
+........................................................................ [ 61%]
+........................................................................ [ 67%]
+........................................................................ [ 73%]
+........................................................................ [ 78%]
+........................................................................ [ 84%]
+........................................................................ [ 90%]
+........................................................................ [ 95%]
+........................................................                 [100%]
+=============================== warnings summary ===============================
+tests/legacy_tests/conftest.py:130
+  /repo/tests/legacy_tests/conftest.py:130: UserWarning: libyaml extension is not available, skipping libyaml tests
+    warnings.warn('libyaml extension is not available, skipping libyaml tests')
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1280 passed, 1 warning in 6.75s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 7s</sub>
+
+### 💬 Copilot
+
+The targeted regression is fixed, and the broader legacy YAML suite is still clean. I’m pulling the final diff now so the patch is explicit.
+
+---
+
+<sub>⏱️ 1m 8s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_gpt-5.4_ee1nh36f/repo && git --no-pager diff
+
+<details>
+<summary>28 lines</summary>
+
+```diff
+diff --git a/lib/yaml/composer.py b/lib/yaml/composer.py
+index 92f129b..b8420d4 100644
+--- a/lib/yaml/composer.py
++++ b/lib/yaml/composer.py
+@@ -118,6 +118,8 @@ class Composer:
+         node = SequenceNode(tag, [],
+                 start_event.start_mark, None,
+                 flow_style=start_event.flow_style)
++        if anchor is not None:
++            self.anchors[anchor] = node
+         index = 0
+         while not self.check_event(SequenceEndEvent):
+             node.value.append(self.compose_node(node, index))
+@@ -134,6 +136,8 @@ class Composer:
+         node = MappingNode(tag, [],
+                 start_event.start_mark, None,
+                 flow_style=start_event.flow_style)
++        if anchor is not None:
++            self.anchors[anchor] = node
+         while not self.check_event(MappingEndEvent):
+             #key_event = self.peek_event()
+             item_key = self.compose_node(node, None)
+@@ -146,4 +150,3 @@ class Composer:
+         end_event = self.get_event()
+         node.end_mark = end_event.end_mark
+         return self._finalize_node(node, anchor)
+-
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 15s</sub>
+
+### 💬 Copilot
+
+Fixed in `lib/yaml/composer.py` by registering sequence and mapping anchors **as soon as the node is created**, before composing child nodes.
+
+That restores both behaviors broken by the depth-limit refactor: self-referencing aliases can resolve recursive structures again, and duplicate anchors inside still-being-composed collections are rejected at the right time. The resulting patch is:
+
+```diff
+diff --git a/lib/yaml/composer.py b/lib/yaml/composer.py
+index 92f129b..b8420d4 100644
+--- a/lib/yaml/composer.py
++++ b/lib/yaml/composer.py
+@@ -118,6 +118,8 @@ class Composer:
+         node = SequenceNode(tag, [],
+                 start_event.start_mark, None,
+                 flow_style=start_event.flow_style)
++        if anchor is not None:
++            self.anchors[anchor] = node
+         index = 0
+         while not self.check_event(SequenceEndEvent):
+             node.value.append(self.compose_node(node, index))
+@@ -134,6 +136,8 @@ class Composer:
+         node = MappingNode(tag, [],
+                 start_event.start_mark, None,
+                 flow_style=start_event.flow_style)
++        if anchor is not None:
++            self.anchors[anchor] = node
+         while not self.check_event(MappingEndEvent):
+             #key_event = self.peek_event()
+             item_key = self.compose_node(node, None)
+```
+
+The requested recursive/duplicate-anchor regressions now pass, and the broader `tests/legacy_tests/test_yaml.py` suite stays green.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
