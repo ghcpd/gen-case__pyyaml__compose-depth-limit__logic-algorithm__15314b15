@@ -1,0 +1,54 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: yaml/pyyaml
+- Local repo: /tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_goldeneye_qq_kqjow/repo  (read & edit files here)
+- Docker container: bugbash-5338b51f  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Recursive/self-referencing YAML documents broken after upgrade
+
+Hi, I just upgraded to the latest version of PyYAML and several of my YAML config files stopped loading. I get an error like:
+
+```
+yaml.composer.ComposerError: found undefined alias 'id001'
+```
+
+The YAML files in question use anchors and aliases to create structures where a mapping or list refers back to itself. This pattern has worked for years — we use it to represent graph-like data in our configuration system. After the upgrade, these files that previously loaded without issue now throw errors claiming that the alias is undefined, even though the anchor is clearly defined right there in the document.
+
+For example, a round-trip test I had (dump a recursive Python dict, then load it back) now fails on the load step. The dump still produces what looks like valid YAML with anchors and alias references, but loading it back gives the undefined alias error.
+
+I also noticed that some of our validation tests that check for duplicate anchor names seem to behave differently now — documents that should be rejected are being accepted silently. Not 100% sure about this one but it seems related.
+
+I'm using Python 3.8 on Linux. I tried both `safe_load` and `load` with `FullLoader` — same issue. Could this be related to some internal caching change? Or maybe the order that things get processed changed in a refactor? My YAML files are totally standard, no weird extensions or custom tags.
+
+This is a blocker for us since our entire configuration pipeline relies on these recursive structures. Any help appreciated!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-5338b51f bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_goldeneye_qq_kqjow/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-5338b51f bash -c "cd /repo && python3 -m pytest tests/legacy_tests/test_yaml.py::test_loader_error::duplicate-anchor-2.loader-error tests/legacy_tests/test_yaml.py::test_loader_error_string::duplicate-anchor-2.loader-error tests/legacy_tests/test_yaml.py::test_recursive::recursive-dict.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-list.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-set.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-state.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-tuple.recursive -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_goldeneye_qq_kqjow/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_goldeneye_qq_kqjow/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-5338b51f bash -c "cd /repo && python3 -m pytest tests/legacy_tests/test_yaml.py::test_loader_error::duplicate-anchor-2.loader-error tests/legacy_tests/test_yaml.py::test_loader_error_string::duplicate-anchor-2.loader-error tests/legacy_tests/test_yaml.py::test_recursive::recursive-dict.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-list.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-set.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-state.recursive tests/legacy_tests/test_yaml.py::test_recursive::recursive-tuple.recursive -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__pyyaml__compose-depth-limit__logic-algorithm__15314b15_goldeneye_qq_kqjow/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
