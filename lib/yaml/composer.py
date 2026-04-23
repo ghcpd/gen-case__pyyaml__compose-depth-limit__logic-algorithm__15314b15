@@ -118,13 +118,16 @@ class Composer:
         node = SequenceNode(tag, [],
                 start_event.start_mark, None,
                 flow_style=start_event.flow_style)
+        if anchor is not None:
+            self.anchors[anchor] = node
         index = 0
         while not self.check_event(SequenceEndEvent):
             node.value.append(self.compose_node(node, index))
             index += 1
         end_event = self.get_event()
         node.end_mark = end_event.end_mark
-        return self._finalize_node(node, anchor)
+        self._compose_depth -= 1
+        return node
 
     def compose_mapping_node(self, anchor):
         start_event = self.get_event()
@@ -134,6 +137,8 @@ class Composer:
         node = MappingNode(tag, [],
                 start_event.start_mark, None,
                 flow_style=start_event.flow_style)
+        if anchor is not None:
+            self.anchors[anchor] = node
         while not self.check_event(MappingEndEvent):
             #key_event = self.peek_event()
             item_key = self.compose_node(node, None)
@@ -145,5 +150,6 @@ class Composer:
             node.value.append((item_key, item_value))
         end_event = self.get_event()
         node.end_mark = end_event.end_mark
-        return self._finalize_node(node, anchor)
+        self._compose_depth -= 1
+        return node
 
