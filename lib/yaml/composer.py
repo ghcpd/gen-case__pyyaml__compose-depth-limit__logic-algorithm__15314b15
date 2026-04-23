@@ -94,13 +94,6 @@ class Composer:
         self.ascend_resolver()
         return node
 
-    def _finalize_node(self, node, anchor):
-        """Register anchor and update depth tracking after node composition."""
-        if anchor is not None:
-            self.anchors[anchor] = node
-        self._compose_depth -= 1
-        return node
-
     def compose_scalar_node(self, anchor):
         event = self.get_event()
         tag = event.tag
@@ -108,7 +101,10 @@ class Composer:
             tag = self.resolve(ScalarNode, event.value, event.implicit)
         node = ScalarNode(tag, event.value,
                 event.start_mark, event.end_mark, style=event.style)
-        return self._finalize_node(node, anchor)
+        if anchor is not None:
+            self.anchors[anchor] = node
+        self._compose_depth -= 1
+        return node
 
     def compose_sequence_node(self, anchor):
         start_event = self.get_event()
@@ -118,13 +114,16 @@ class Composer:
         node = SequenceNode(tag, [],
                 start_event.start_mark, None,
                 flow_style=start_event.flow_style)
+        if anchor is not None:
+            self.anchors[anchor] = node
         index = 0
         while not self.check_event(SequenceEndEvent):
             node.value.append(self.compose_node(node, index))
             index += 1
         end_event = self.get_event()
         node.end_mark = end_event.end_mark
-        return self._finalize_node(node, anchor)
+        self._compose_depth -= 1
+        return node
 
     def compose_mapping_node(self, anchor):
         start_event = self.get_event()
@@ -134,6 +133,8 @@ class Composer:
         node = MappingNode(tag, [],
                 start_event.start_mark, None,
                 flow_style=start_event.flow_style)
+        if anchor is not None:
+            self.anchors[anchor] = node
         while not self.check_event(MappingEndEvent):
             #key_event = self.peek_event()
             item_key = self.compose_node(node, None)
@@ -145,5 +146,6 @@ class Composer:
             node.value.append((item_key, item_value))
         end_event = self.get_event()
         node.end_mark = end_event.end_mark
-        return self._finalize_node(node, anchor)
+        self._compose_depth -= 1
+        return node
 
